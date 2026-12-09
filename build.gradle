@@ -8,7 +8,7 @@ architectury {
 	minecraft = rootProject.minecraft_version
 }
 
-// VillagerTradingPlus is consumed from mavenLocal under a fixed version, and Loom keys its remapped
+// VillagersTradingPlus is consumed from mavenLocal under a fixed version, and Loom keys its remapped
 // copy of a dependency by that version - so a republished library never reaches the run without
 // dropping that copy first. Run this on its own, then build:
 //
@@ -18,9 +18,9 @@ architectury {
 // Chaining both into one invocation fails: nothing orders the delete against the compile classpath,
 // so the jar can be removed while a task is still resolving against it.
 tasks.register("dropLibraryCache", Delete) {
-	description = "Removes the cached remap of VillagerTradingPlus so a fresh publishToMavenLocal is picked up. Run on its own, before the build."
+	description = "Removes the cached remap of VillagersTradingPlus so a fresh publishToMavenLocal is picked up. Run on its own, before the build."
 	group = "build"
-	delete "${rootDir}/.gradle/loom-cache/remapped_mods/remapped/lion/villagertradingplus"
+	delete "${rootDir}/.gradle/loom-cache/remapped_mods/remapped/lion/villagerstradingplus"
 }
 
 subprojects {
@@ -118,7 +118,7 @@ publishMods {
 		displayName = "VillagersPlus ${rootProject.mod_version} for MC ${rootProject.minecraft_version} (Fabric)"
 		modLoaders.add("fabric")
 		requires { slug = "fabric-api" }
-		requires { slug = "villagertradingplus" }
+		requires { slug = "villagerstradingplus" }
 	}
 
 	modrinth("modrinthNeoForge") {
@@ -127,7 +127,7 @@ publishMods {
 		version = "${project.version}-neoforge"
 		displayName = "VillagersPlus ${rootProject.mod_version} for MC ${rootProject.minecraft_version} (NeoForge)"
 		modLoaders.add("neoforge")
-		requires { slug = "villagertradingplus" }
+		requires { slug = "villagerstradingplus" }
 	}
 
 	github {

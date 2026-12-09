@@ -34,7 +34,7 @@ dependencies {
 
 	// changing = true: the library is consumed from mavenLocal under a fixed version, so without
 	// this Gradle keeps the first copy it ever resolved and a republish never reaches the run.
-	modImplementation("lion.villagertradingplus:villagertradingplus-neoforge:${rootProject.villagertradingplus_version}+mc${rootProject.minecraft_version}") {
+	modImplementation("lion.villagerstradingplus:villagerstradingplus-neoforge:${rootProject.villagerstradingplus_version}+mc${rootProject.minecraft_version}") {
 		changing = true
 	}
 }
