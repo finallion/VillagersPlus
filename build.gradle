@@ -100,7 +100,7 @@ publishMods {
 		displayName = "VillagersPlus ${rootProject.mod_version} for MC ${rootProject.minecraft_version} (Fabric)"
 		modLoaders.add("fabric")
 		requires { slug = "fabric-api" }
-		requires { slug = "villagertradingplus" }
+		requires { slug = "villagerstradingplus" }
 	}
 
 	modrinth("modrinthNeoForge") {
@@ -109,7 +109,7 @@ publishMods {
 		version = "${project.version}-neoforge"
 		displayName = "VillagersPlus ${rootProject.mod_version} for MC ${rootProject.minecraft_version} (NeoForge)"
 		modLoaders.add("neoforge")
-		requires { slug = "villagertradingplus" }
+		requires { slug = "villagerstradingplus" }
 	}
 
 	github {
