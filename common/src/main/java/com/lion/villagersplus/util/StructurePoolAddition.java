@@ -15,50 +15,85 @@ import net.minecraft.structure.processor.StructureProcessorList;
 import net.minecraft.util.Identifier;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 public class StructurePoolAddition {
     private static final RegistryKey<StructureProcessorList> EMPTY_PROCESSOR_LIST_KEY = RegistryKey.of(RegistryKeys.PROCESSOR_LIST, Identifier.of("minecraft", "empty"));
     /// Replaces the chiseled stone of the miner house with ores. See `OreVeinProcessor`.
     private static final RegistryKey<StructureProcessorList> MINER_PROCESSOR_LIST_KEY = RegistryKey.of(RegistryKeys.PROCESSOR_LIST, Identifier.of(VillagersPlus.MOD_ID, "miner_ores"));
-    private static final Identifier plainsPoolLocation = Identifier.of("minecraft:village/plains/houses");
-    private static final Identifier desertPoolLocation = Identifier.of("minecraft:village/desert/houses");
-    private static final Identifier savannaPoolLocation = Identifier.of("minecraft:village/savanna/houses");
-    private static final Identifier snowyPoolLocation = Identifier.of("minecraft:village/snowy/houses");
-    private static final Identifier taigaPoolLocation = Identifier.of("minecraft:village/taiga/houses");
+    private static final int FOREIGN_WEIGHT_DIVISOR = 4;
+    private static final Map<String, List<Identifier>> VILLAGE_POOLS = Map.of(
+            "plains", pools("minecraft:village/plains/houses", "kaisyn:village/meadow_swiss/houses", "kaisyn:village/birch_forest_romanian/houses", "repurposed_structures:villages/oak/houses", "repurposed_structures:villages/birch/houses", "repurposed_structures:villages/cherry/houses"),
+            "desert", pools("minecraft:village/desert/houses", "kaisyn:village/badlands_pueblo/houses", "repurposed_structures:villages/badlands/houses"),
+            "savanna", pools("minecraft:village/savanna/houses"),
+            "snowy", pools("minecraft:village/snowy/houses", "kaisyn:village/snowy_taiga_viking/houses", "repurposed_structures:villages/mountains/houses"),
+            "taiga", pools("minecraft:village/taiga/houses", "kaisyn:village/old_growth_taiga_polish/houses", "repurposed_structures:villages/giant_taiga/houses")
+    );
+
+    private static List<Identifier> pools(String... ids) {
+        return Arrays.stream(ids)
+                .map(id -> Identifier.of(id))
+                .toList();
+    }
+
+    /// Foreign village pools are small. A quarter of the configured weight keeps their own houses in the majority.
+    private static int weightFor(Identifier pool, int weight) {
+        return pool.getNamespace().equals("minecraft") ? weight : (weight + 3) / FOREIGN_WEIGHT_DIVISOR;
+    }
+
+    /// The shaft mixin targets the vanilla jigsaw class. Repurposed Structures villages use their own class.
+    private static boolean hasMinerShaft(Identifier pool) {
+        return !pool.getNamespace().equals("repurposed_structures");
+    }
 
     public static void registerJigsaws(MinecraftServer server) {
         Registry<StructurePool> templatePoolRegistry = server.getRegistryManager().get(RegistryKeys.TEMPLATE_POOL);
         Registry<StructureProcessorList> processorListRegistry = server.getRegistryManager().get(RegistryKeys.PROCESSOR_LIST);
         RegistryEntry<StructureProcessorList> minerProcessors = processorList(processorListRegistry, MINER_PROCESSOR_LIST_KEY);
 
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, plainsPoolLocation, "villagersplus:village/plains/plains_alchemist", VillagersPlus.CONFIG.plains_alchemist_weight);
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, plainsPoolLocation, "villagersplus:village/plains/plains_oceanographer", VillagersPlus.CONFIG.plains_oceanographer_weight);
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, plainsPoolLocation, "villagersplus:village/plains/plains_horticulturist", VillagersPlus.CONFIG.plains_horticulturist_weight);
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, plainsPoolLocation, "villagersplus:village/plains/plains_occultist", VillagersPlus.CONFIG.plains_occultist_weight);
-        addBuildingToPool(templatePoolRegistry, plainsPoolLocation, "villagersplus:village/plains/plains_miner", VillagersPlus.CONFIG.plains_miner_weight, minerProcessors);
+        for (Identifier pool : VILLAGE_POOLS.get("plains")) {
+            addBuildingToPool(templatePoolRegistry, processorListRegistry, pool, "villagersplus:village/plains/plains_alchemist", weightFor(pool, VillagersPlus.CONFIG.plains_alchemist_weight));
+            addBuildingToPool(templatePoolRegistry, processorListRegistry, pool, "villagersplus:village/plains/plains_oceanographer", weightFor(pool, VillagersPlus.CONFIG.plains_oceanographer_weight));
+            addBuildingToPool(templatePoolRegistry, processorListRegistry, pool, "villagersplus:village/plains/plains_horticulturist", weightFor(pool, VillagersPlus.CONFIG.plains_horticulturist_weight));
+            addBuildingToPool(templatePoolRegistry, processorListRegistry, pool, "villagersplus:village/plains/plains_occultist", weightFor(pool, VillagersPlus.CONFIG.plains_occultist_weight));
+            if (hasMinerShaft(pool)) {
+                addBuildingToPool(templatePoolRegistry, pool, "villagersplus:village/plains/plains_miner", weightFor(pool, VillagersPlus.CONFIG.plains_miner_weight), minerProcessors);
+            }
+        }
 
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, taigaPoolLocation, "villagersplus:village/taiga/taiga_alchemist", VillagersPlus.CONFIG.taiga_alchemist_weight);
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, taigaPoolLocation, "villagersplus:village/taiga/taiga_oceanographer", VillagersPlus.CONFIG.taiga_oceanographer_weight);
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, taigaPoolLocation, "villagersplus:village/taiga/taiga_horticulturist", VillagersPlus.CONFIG.taiga_horticulturist_weight);
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, taigaPoolLocation, "villagersplus:village/taiga/taiga_occultist", VillagersPlus.CONFIG.taiga_occultist_weight);
-        addBuildingToPool(templatePoolRegistry, taigaPoolLocation, "villagersplus:village/taiga/taiga_miner", VillagersPlus.CONFIG.taiga_miner_weight, minerProcessors);
+        for (Identifier pool : VILLAGE_POOLS.get("taiga")) {
+            addBuildingToPool(templatePoolRegistry, processorListRegistry, pool, "villagersplus:village/taiga/taiga_alchemist", weightFor(pool, VillagersPlus.CONFIG.taiga_alchemist_weight));
+            addBuildingToPool(templatePoolRegistry, processorListRegistry, pool, "villagersplus:village/taiga/taiga_oceanographer", weightFor(pool, VillagersPlus.CONFIG.taiga_oceanographer_weight));
+            addBuildingToPool(templatePoolRegistry, processorListRegistry, pool, "villagersplus:village/taiga/taiga_horticulturist", weightFor(pool, VillagersPlus.CONFIG.taiga_horticulturist_weight));
+            addBuildingToPool(templatePoolRegistry, processorListRegistry, pool, "villagersplus:village/taiga/taiga_occultist", weightFor(pool, VillagersPlus.CONFIG.taiga_occultist_weight));
+            if (hasMinerShaft(pool)) {
+                addBuildingToPool(templatePoolRegistry, pool, "villagersplus:village/taiga/taiga_miner", weightFor(pool, VillagersPlus.CONFIG.taiga_miner_weight), minerProcessors);
+            }
+        }
 
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, savannaPoolLocation, "villagersplus:village/savanna/savanna_alchemist", VillagersPlus.CONFIG.savanna_alchemist_weight);
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, savannaPoolLocation, "villagersplus:village/savanna/savanna_oceanographer", VillagersPlus.CONFIG.savanna_oceanographer_weight);
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, savannaPoolLocation, "villagersplus:village/savanna/savanna_horticulturist", VillagersPlus.CONFIG.savanna_horticulturist_weight);
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, savannaPoolLocation, "villagersplus:village/savanna/savanna_occultist", VillagersPlus.CONFIG.savanna_occultist_weight);
-        addBuildingToPool(templatePoolRegistry, savannaPoolLocation, "villagersplus:village/savanna/savanna_miner", VillagersPlus.CONFIG.savanna_miner_weight, minerProcessors);
+        for (Identifier pool : VILLAGE_POOLS.get("savanna")) {
+            addBuildingToPool(templatePoolRegistry, processorListRegistry, pool, "villagersplus:village/savanna/savanna_alchemist", weightFor(pool, VillagersPlus.CONFIG.savanna_alchemist_weight));
+            addBuildingToPool(templatePoolRegistry, processorListRegistry, pool, "villagersplus:village/savanna/savanna_oceanographer", weightFor(pool, VillagersPlus.CONFIG.savanna_oceanographer_weight));
+            addBuildingToPool(templatePoolRegistry, processorListRegistry, pool, "villagersplus:village/savanna/savanna_horticulturist", weightFor(pool, VillagersPlus.CONFIG.savanna_horticulturist_weight));
+            addBuildingToPool(templatePoolRegistry, processorListRegistry, pool, "villagersplus:village/savanna/savanna_occultist", weightFor(pool, VillagersPlus.CONFIG.savanna_occultist_weight));
+            addBuildingToPool(templatePoolRegistry, pool, "villagersplus:village/savanna/savanna_miner", weightFor(pool, VillagersPlus.CONFIG.savanna_miner_weight), minerProcessors);
+        }
 
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, snowyPoolLocation, "villagersplus:village/snowy/snowy_alchemist", VillagersPlus.CONFIG.snowy_alchemist_weight);
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, snowyPoolLocation, "villagersplus:village/snowy/snowy_oceanographer", VillagersPlus.CONFIG.snowy_oceanographer_weight);
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, snowyPoolLocation, "villagersplus:village/snowy/snowy_horticulturist", VillagersPlus.CONFIG.snowy_horticulturist_weight);
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, snowyPoolLocation, "villagersplus:village/snowy/snowy_occultist", VillagersPlus.CONFIG.snowy_occultist_weight);
+        for (Identifier pool : VILLAGE_POOLS.get("snowy")) {
+            addBuildingToPool(templatePoolRegistry, processorListRegistry, pool, "villagersplus:village/snowy/snowy_alchemist", weightFor(pool, VillagersPlus.CONFIG.snowy_alchemist_weight));
+            addBuildingToPool(templatePoolRegistry, processorListRegistry, pool, "villagersplus:village/snowy/snowy_oceanographer", weightFor(pool, VillagersPlus.CONFIG.snowy_oceanographer_weight));
+            addBuildingToPool(templatePoolRegistry, processorListRegistry, pool, "villagersplus:village/snowy/snowy_horticulturist", weightFor(pool, VillagersPlus.CONFIG.snowy_horticulturist_weight));
+            addBuildingToPool(templatePoolRegistry, processorListRegistry, pool, "villagersplus:village/snowy/snowy_occultist", weightFor(pool, VillagersPlus.CONFIG.snowy_occultist_weight));
+        }
 
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, desertPoolLocation, "villagersplus:village/desert/desert_alchemist", VillagersPlus.CONFIG.desert_alchemist_weight);
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, desertPoolLocation, "villagersplus:village/desert/desert_oceanographer", VillagersPlus.CONFIG.desert_oceanographer_weight);
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, desertPoolLocation, "villagersplus:village/desert/desert_horticulturist", VillagersPlus.CONFIG.desert_horticulturist_weight);
-        addBuildingToPool(templatePoolRegistry, processorListRegistry, desertPoolLocation, "villagersplus:village/desert/desert_occultist", VillagersPlus.CONFIG.desert_occultist_weight);
+        for (Identifier pool : VILLAGE_POOLS.get("desert")) {
+            addBuildingToPool(templatePoolRegistry, processorListRegistry, pool, "villagersplus:village/desert/desert_alchemist", weightFor(pool, VillagersPlus.CONFIG.desert_alchemist_weight));
+            addBuildingToPool(templatePoolRegistry, processorListRegistry, pool, "villagersplus:village/desert/desert_oceanographer", weightFor(pool, VillagersPlus.CONFIG.desert_oceanographer_weight));
+            addBuildingToPool(templatePoolRegistry, processorListRegistry, pool, "villagersplus:village/desert/desert_horticulturist", weightFor(pool, VillagersPlus.CONFIG.desert_horticulturist_weight));
+            addBuildingToPool(templatePoolRegistry, processorListRegistry, pool, "villagersplus:village/desert/desert_occultist", weightFor(pool, VillagersPlus.CONFIG.desert_occultist_weight));
+        }
     }
 
     public static void addBuildingToPool(
