@@ -32,9 +32,9 @@ dependencies {
 	common(project(path: ":common", configuration: "namedElements")) { transitive false }
 	shadowCommon(project(path: ":common", configuration: "transformProductionNeoForge")) { transitive = false }
 
-	// Comes from mavenLocal — run `./gradlew publishToMavenLocal` in VillagerTradingPlus first.
+	// Comes from mavenLocal: run `./gradlew publishToMavenLocal` in VillagersTradingPlus first.
 	// Artifact is -neoforge now, not -forge.
-	modImplementation "lion.villagertradingplus:villagertradingplus-neoforge:${rootProject.villagertradingplus_version}+mc${rootProject.minecraft_version}"
+	modImplementation "lion.villagerstradingplus:villagerstradingplus-neoforge:${rootProject.villagerstradingplus_version}+mc${rootProject.minecraft_version}"
 }
 
 processResources {

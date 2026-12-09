@@ -28,8 +28,8 @@ dependencies {
 	common(project(path: ":common", configuration: "namedElements")) { transitive false }
 	shadowCommon(project(path: ":common", configuration: "transformProductionFabric")) { transitive false }
 
-	// Comes from mavenLocal — run `./gradlew publishToMavenLocal` in VillagerTradingPlus first.
-	modImplementation "lion.villagertradingplus:villagertradingplus-fabric:${rootProject.villagertradingplus_version}+mc${rootProject.minecraft_version}"
+	// Comes from mavenLocal: run `./gradlew publishToMavenLocal` in VillagersTradingPlus first.
+	modImplementation "lion.villagerstradingplus:villagerstradingplus-fabric:${rootProject.villagerstradingplus_version}+mc${rootProject.minecraft_version}"
 }
 
 processResources {
