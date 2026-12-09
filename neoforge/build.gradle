@@ -25,7 +25,7 @@ dependencies {
 	common(project(path: ":common")) { transitive false }
 
 	// changing = true keeps a republished library from being served out of the Gradle cache.
-	implementation("lion.villagertradingplus:villagertradingplus-neoforge:${rootProject.villagertradingplus_version}+mc${rootProject.minecraft_version}") {
+	implementation("lion.villagerstradingplus:villagerstradingplus-neoforge:${rootProject.villagerstradingplus_version}+mc${rootProject.minecraft_version}") {
 		changing = true
 	}
 	shadowCommon(project(path: ":common", configuration: "transformProductionNeoForge")) { transitive = false }
